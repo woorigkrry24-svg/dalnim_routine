@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>어린왕자님의 66일 루틴</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-view {
+            animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes popCheck {
+            0% { transform: scale(0.75); }
+            50% { transform: scale(1.18); }
+            100% { transform: scale(1); }
+        }
+        .animate-check {
+            animation: popCheck 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        textarea {
+            user-select: text;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 dark:bg-stone-950 text-stone-800 dark:text-stone-100 min-h-screen transition-colors duration-200 pb-12">
+
+    <div class="max-w-md mx-auto px-4 pt-6 sm:pt-8">
+        <!-- 상단 헤더 -->
+        <header class="flex items-start justify-between mb-5">
+            <div>
+                <p id="header-date" class="text-xs font-medium text-stone-500 dark:text-stone-400 tabular-nums mb-1">2026년 12월 4일 금요일</p>
+                <h1 id="header-greeting" class="text-xl font-bold tracking-tight text-stone-900 dark:text-stone-50">좋은 아침이에요, 어린왕자님 ☀️</h1>
+            </div>
+            <div class="flex flex-col items-end">
+                <span id="day-counter-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 tabular-nums">
+                    66일 중 1일차
+                </span>
+            </div>
+        </header>
+
+        <!-- 일요일 회고 배너 -->
+        <div id="sunday-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-2.5">
+                <span class="text-lg">🌿</span>
+                <div>
+                    <p class="text-xs font-bold text-amber-900 dark:text-amber-200">일요일 주간 회고 시간이에요</p>
+                    <p class="text-[11px] text-amber-700 dark:text-amber-400">한 주를 따뜻하게 돌아보고 기록을 남겨보세요.</p>
+                </div>
+            </div>
+            <span class="text-xs font-semibold text-amber-800 dark:text-amber-300 shrink-0">작성하기 →</span>
+        </div>
+
+        <!-- 네이티브 스타일 세그먼트 컨트롤 탭 -->
+        <nav class="grid grid-cols-2 p-1 rounded-2xl bg-stone-200/75 dark:bg-stone-800/80 mb-5">
+            <button id="tab-today" type="button" class="py-2 text-xs font-bold rounded-xl bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm transition-all">
+                오늘의 루틴
+            </button>
+            <button id="tab-reflection" type="button" class="relative py-2 text-xs font-semibold rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 transition-all">
+                주간 회고
+                <span id="reflection-dot" class="hidden absolute top-2 right-6 w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            </button>
+        </nav>
+
+        <!-- 뷰 1: 오늘의 루틴 & 대시보드 -->
+        <main id="view-today" class="space-y-5 animate-view">
+            <!-- 이번 주 달성률 대시보드 (가로 막대형) -->
+            <section class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/70 dark:border-stone-800">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-stone-800 dark:text-stone-100">이번 주 달성률</span>
+                        <span id="weekly-ratio-text" class="text-xs font-medium text-stone-400 dark:text-stone-500 tabular-nums">0 / 14 완료</span>
+                    </div>
+                    <span id="weekly-percent" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-3 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden">
+                    <div id="weekly-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-emerald-600 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </section>
+
+            <!-- 오늘의 루틴 체크 영역 -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-sm font-bold text-stone-700 dark:text-stone-300">오늘의 루틴</h2>
+                    <span id="today-status-badge" class="text-xs font-semibold text-stone-500 dark:text-stone-400 tabular-nums">0 / 2 완료</span>
+                </div>
+
+                <!-- 1. 운동 카드 (아코디언 하위 메뉴) -->
+                <div id="workout-card" class="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/70 dark:border-stone-800 shadow-sm overflow-hidden transition-colors">
+                    <button id="workout-toggle-btn" type="button" class="w-full p-4 flex items-center justify-between text-left active:bg-stone-50 dark:active:bg-stone-800/50 transition">
+                        <div class="flex items-center gap-3.5">
+                            <div id="workout-main-icon" class="w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-lg transition-colors">
+                                💪
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-base text-stone-900 dark:text-stone-50">운동</span>
+                                    <span id="workout-sub-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 tabular-nums">0 / 4</span>
+                                </div>
+                                <p class="text-xs text-stone-400 dark:text-stone-500 mt-0.5">아침 루틴 · 푸시업 · 풀업 · 덤벨 로우 · 러닝</p>
+                            </div>
+                        </div>
+                        <svg id="workout-chevron" class="w-5 h-5 text-stone-400 transition-transform duration-200 rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- 운동 하위 메뉴 목록 -->
+                    <div id="workout-submenu" class="px-4 pb-4 pt-1 border-t border-stone-100 dark:border-stone-800/80 space-y-2">
+                        <div id="workout-items-list" class="space-y-2 pt-2">
+                            <!-- JS로 4개 기본 운동 항목 렌더링 -->
+                        </div>
+
+                        <!-- 러닝 주 3회 목표 가로 막대형 서브 카드 -->
+                        <div class="mt-3 p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200/70 dark:border-sky-800/50">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-base">🏃‍♂️</span>
+                                    <span class="text-xs font-bold text-stone-800 dark:text-stone-100">러닝 (주 3회 목표)</span>
+                                </div>
+                                <span id="running-week-count" class="text-xs font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">주 0 / 3회</span>
+                            </div>
+
+                            <!-- 러닝 진행 가로 막대 -->
+                            <div class="w-full h-2.5 bg-sky-100 dark:bg-sky-900/60 rounded-full overflow-hidden mb-3">
+                                <div id="running-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="running-status-text" class="text-[11px] text-stone-500 dark:text-stone-400">이번 주 3회 러닝에 도전해보세요!</span>
+                                <button id="running-toggle-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-stone-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-700 shadow-xs active:scale-95 transition">
+                                    + 오늘 1회 체크
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 독서 카드 (30페이지 목표 가로 막대형) -->
+                <div id="reading-card" class="bg-white dark:bg-stone-900 rounded-2xl p-4 border border-stone-200/70 dark:border-stone-800 shadow-sm transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-3.5">
+                            <div id="reading-icon" class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-lg">
+                                📖
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-base text-stone-900 dark:text-stone-50">독서</span>
+                                    <span id="reading-done-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">목표 달성!</span>
+                                </div>
+                                <p class="text-xs text-stone-400 dark:text-stone-500 mt-0.5">하루 30페이지 읽기</p>
+                            </div>
+                        </div>
+                        <div class="text-right tabular-nums">
+                            <span id="reading-pages-text" class="text-lg font-extrabold text-stone-900 dark:text-stone-50">0</span>
+                            <span class="text-xs font-medium text-stone-400 dark:text-stone-500"> / 30p</span>
+                        </div>
+                    </div>
+
+                    <!-- 독서 가로 막대 프로그레스 바 -->
+                    <div class="w-full h-3 bg-stone-100 dark:bg-stone-800 rounded-full overflow-hidden mb-3.5">
+                        <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                    </div>
+
+                    <!-- 페이지 조절 컨트롤 버튼 -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button type="button" data-delta="-5" class="reading-btn py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 active:scale-95 transition">
+                            -5p
+                        </button>
+                        <button type="button" data-delta="5" class="reading-btn py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 active:scale-95 transition">
+                            +5p
+                        </button>
+                        <button type="button" data-delta="10" class="reading-btn py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 active:scale-95 transition">
+                            +10p
+                        </button>
+                        <button type="button" data-set="30" class="reading-btn py-2 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 active:scale-95 transition">
+                            30p 완료
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 66일 습관 형성 달력 -->
+            <section class="bg-white dark:bg-stone-900 rounded-2xl p-4 shadow-sm border border-stone-200/70 dark:border-stone-800">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-stone-800 dark:text-stone-100">66일 습관 형성 달력</h2>
+                        <p id="selected-day-detail" class="text-[11px] text-stone-400 dark:text-stone-500 mt-0.5 tabular-nums">칸을 터치하면 해당 일자의 기록을 볼 수 있어요</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-stone-400">
+                        <span>0</span>
+                        <span class="w-2.5 h-2.5 rounded-xs bg-stone-100 dark:bg-stone-800"></span>
+                        <span class="w-2.5 h-2.5 rounded-xs bg-emerald-200 dark:bg-emerald-900/70"></span>
+                        <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span>
+                        <span>완료</span>
+                    </div>
+                </div>
+
+                <!-- 7열 그리드 (모바일 터치 영역 최적화) -->
+                <div id="grid-66" class="grid grid-cols-7 gap-2">
+                    <!-- JS로 1~66일 칸 생성 -->
+                </div>
+            </section>
+
+            <!-- 저장 상태 표시 및 백업/복원 안전장치 -->
+            <section class="pt-1 pb-4 flex items-center justify-between px-1 text-[11px] text-stone-400 dark:text-stone-500">
+                <span id="storage-status-text" class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                    기기 저장소 연결됨
+                </span>
+                <div class="flex items-center gap-3">
+                    <button id="export-data-btn" type="button" class="underline hover:text-stone-600 dark:hover:text-stone-300">기록 백업</button>
+                    <button id="import-data-btn" type="button" class="underline hover:text-stone-600 dark:hover:text-stone-300">기록 복원</button>
+                    <input id="import-file-input" type="file" accept=".json" class="hidden" />
+                </div>
+            </section>
+        </main>
+
+        <!-- 뷰 2: 일요일 주간 회고 -->
+        <main id="view-reflection" class="hidden space-y-4 animate-view">
+            <section class="bg-white dark:bg-stone-900 rounded-2xl p-5 shadow-sm border border-stone-200/70 dark:border-stone-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-3">
+                    <div>
+                        <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">WEEKLY REFLECTION</span>
+                        <h2 id="reflection-week-title" class="text-base font-bold text-stone-900 dark:text-stone-50 mt-0.5">이번 주 돌아보기</h2>
+                    </div>
+                    <span class="text-2xl">✍️</span>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="q1-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                            1. 이번 주 교실과 일상에서 가장 보람찼던 순간은 무엇인가요?
+                        </label>
+                        <textarea id="q1-input" rows="3" placeholder="작은 순간이라도 편안하게 적어보세요..." class="w-full rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 p-3 text-sm text-stone-800 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="q2-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                            2. 운동과 독서 루틴을 지키면서 몸과 마음에 어떤 변화가 있었나요?
+                        </label>
+                        <textarea id="q2-input" rows="3" placeholder="컨디션이나 집중력의 변화를 기록해보세요..." class="w-full rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 p-3 text-sm text-stone-800 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="q3-input" class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                            3. 다가오는 한 주를 위해 나를 다독이는 한마디는?
+                        </label>
+                        <textarea id="q3-input" rows="2" placeholder="다음 주 목표나 다짐을 가볍게 남겨보세요..." class="w-full rounded-xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700 p-3 text-sm text-stone-800 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"></textarea>
+                    </div>
+                </div>
+
+                <button id="save-reflection-btn" type="button" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition">
+                    주간 회고 저장하기
+                </button>
+                <p class="text-[11px] text-center text-stone-400 dark:text-stone-500">
+                    모든 기록은 외부 서버로 전송되지 않고 기기 내부에만 안전하게 보관됩니다.
+                </p>
+            </section>
+        </main>
+    </div>
+
+    <!-- 토스트 알림 메시지 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-stone-900/95 dark:bg-stone-100/95 text-white dark:text-stone-900 text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+        저장되었습니다
+    </div>
+
+    <script>
+        /**
+         * 어린왕자님 맞춤형 66일 루틴 트래커
+         * - 운동 하위메뉴 (아침 루틴, 푸시업, 풀업, 벤트오버 덤벨 로우) + 러닝(주 3회 가로막대)
+         * - 독서 (30페이지 목표 가로막대)
+         * - localStorage + IndexedDB + Cookie 3중 영구 저장으로 브라우저/앱 종료 후에도 데이터 유지
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'teacherRoutine66_v2';
+            const BACKUP_KEYS = ['teacherRoutine66_v2', 'teacherRoutine66_backup', 'teacherRoutine66_v1'];
+            const DB_NAME = 'LittlePrinceRoutineDB';
+            const STORE_NAME = 'routineState';
+
+            const WORKOUT_SUBITEMS = [
+                { id: 'morning', label: '아침 루틴', desc: '기상 스트레칭 & 가벼운 몸풀기' },
+                { id: 'pushup', label: '푸시업', desc: '상체 근력 루틴' },
+                { id: 'pullup', label: '풀업', desc: '등·코어 당기기 루틴' },
+                { id: 'row', label: '벤트오버 덤벨 로우', desc: '후면 상체 집중 루틴' }
+            ];
+
+            // IndexedDB 헬퍼 (로컬 file:// 및 모바일 브라우저에서 가장 안정적인 영구 저장소)
+            const openDB = () => new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB 미지원'));
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+
+            const readFromIDB = async () => {
+                try {
+                    const db = await openDB();
+                    return await new Promise((resolve) => {
+                        const tx = db.transaction(STORE_NAME, 'readonly');
+                        const store = tx.objectStore(STORE_NAME);
+                        const req = store.get('main');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    });
+                } catch (e) {
+                    return null;
+                }
+            };
+
+            const writeToIDB = async (jsonStr) => {
+                try {
+                    const db = await openDB();
+                    await new Promise((resolve) => {
+                        const tx = db.transaction(STORE_NAME, 'readwrite');
+                        const store = tx.objectStore(STORE_NAME);
+                        store.put(jsonStr, 'main');
+                        tx.oncomplete = () => resolve(true);
+                        tx.onerror = () => resolve(false);
+                    });
+                } catch (e) { /* 무시 */ }
+            };
+
+            // 쿠키 폴백 (일부 웹뷰/로컬 환경용)
+            const readFromCookie = () => {
+                try {
+                    const match = document.cookie.match(/(?:^|;\s*)TR66_COOKIE=([^;]*)/);
+                    return match ? decodeURIComponent(match[1]) : null;
+                } catch (e) {
+                    return null;
+                }
+            };
+
+            const writeToCookie = (jsonStr) => {
+                try {
+                    if (jsonStr.length < 3800) {
+                        const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+                        document.cookie = `TR66_COOKIE=${encodeURIComponent(jsonStr)}; expires=${expires}; path=/; SameSite=Lax`;
+                    }
+                } catch (e) { /* 무시 */ }
+            };
+
+            // 동기 스토리지 읽기 (localStorage -> Cookie -> window.name)
+            const readSyncStorageRaw = () => {
+                for (const key of BACKUP_KEYS) {
+                    try {
+                        const val = localStorage.getItem(key);
+                        if (val) return val;
+                    } catch (e) { /* 샌드박스 예외 무시 */ }
+                }
+                const cookieVal = readFromCookie();
+                if (cookieVal) return cookieVal;
+
+                try {
+                    if (window.name && window.name.startsWith('TR66_DATA:')) {
+                        return window.name.slice('TR66_DATA:'.length);
+                    }
+                } catch (e) { /* 무시 */ }
+                return null;
+            };
+
+            // 3중 스토리지 동시 쓰기 (localStorage + IndexedDB + Cookie + window.name)
+            const writeAllStorages = (jsonStr) => {
+                let lsOk = false;
+                try {
+                    localStorage.setItem(STORAGE_KEY, jsonStr);
+                    localStorage.setItem('teacherRoutine66_backup', jsonStr);
+                    lsOk = localStorage.getItem(STORAGE_KEY) === jsonStr;
+                } catch (e) {
+                    console.warn('localStorage 쓰기 제한:', e);
+                }
+
+                writeToCookie(jsonStr);
+                writeToIDB(jsonStr);
+
+                try {
+                    window.name = 'TR66_DATA:' + jsonStr;
+                } catch (e) { /* 무시 */ }
+
+                const statusEl = document.getElementById('storage-status-text');
+                if (statusEl) {
+                    if (lsOk) {
+                        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> 기기 저장소 자동 저장됨';
+                    } else {
+                        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span> 확장 저장소(DB)에 보관됨';
+                    }
+                }
+            };
+
+            // 날짜 유틸리티 (로컬 기준 YYYY-MM-DD)
+            const toDateStr = (dateObj) => {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            };
+
+            const parseDateStr = (str) => {
+                const [y, m, d] = str.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            };
+
+            const getTodayStr = () => toDateStr(new Date());
+
+            // 해당 날짜가 속한 주의 월요일 날짜 문자열 반환
+            const getMondayStr = (dateObj) => {
+                const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+                const day = d.getDay();
+                const diff = day === 0 ? -6 : 1 - day;
+                d.setDate(d.getDate() + diff);
+                return toDateStr(d);
+            };
+
+            const createEmptyDayRecord = () => ({
+                workouts: [],
+                readingPages: 0,
+                runningDone: false
+            });
+
+            // 앱 전역 상태
+            let state = {
+                startDate: getTodayStr(),
+                history: {},
+                reflections: {},
+                workoutExpanded: true,
+                activeTab: 'today'
+            };
+
+            const applyParsedPayload = (parsed) => {
+                const today = getTodayStr();
+                if (parsed && typeof parsed === 'object') {
+                    state.startDate = parsed.startDate || state.startDate || today;
+                    state.history = (parsed.history && typeof parsed.history === 'object') ? parsed.history : {};
+                    state.reflections = (parsed.reflections && typeof parsed.reflections === 'object') ? parsed.reflections : {};
+                }
+                if (!state.history[today] || typeof state.history[today] !== 'object') {
+                    state.history[today] = createEmptyDayRecord();
+                } else {
+                    state.history[today] = {
+                        ...createEmptyDayRecord(),
+                        ...state.history[today],
+                        workouts: Array.isArray(state.history[today].workouts) ? state.history[today].workouts : []
+                    };
+                }
+            };
+
+            // 데이터 로드 (동기 저장소 + IndexedDB 비동기 복구)
+            const loadState = async () => {
+                const today = getTodayStr();
+                let bestParsed = null;
+
+                try {
+                    const syncRaw = readSyncStorageRaw();
+                    if (syncRaw) bestParsed = JSON.parse(syncRaw);
+                } catch (e) { /* 무시 */ }
+
+                try {
+                    const idbRaw = await readFromIDB();
+                    if (idbRaw) {
+                        const idbParsed = JSON.parse(idbRaw);
+                        if (!bestParsed || (idbParsed.lastSavedAt || 0) >= (bestParsed.lastSavedAt || 0)) {
+                            bestParsed = idbParsed;
+                        }
+                    }
+                } catch (e) { /* 무시 */ }
+
+                if (bestParsed) {
+                    applyParsedPayload(bestParsed);
+                } else {
+                    state.startDate = today;
+                    state.history = { [today]: createEmptyDayRecord() };
+                    state.reflections = {};
+                }
+                saveState();
+            };
+
+            const saveState = () => {
+                try {
+                    const payload = {
+                        startDate: state.startDate,
+                        history: state.history,
+                        reflections: state.reflections,
+                        lastSavedAt: Date.now()
+                    };
+                    writeAllStorages(JSON.stringify(payload));
+                } catch (e) {
+                    console.error('저장 오류:', e);
+                }
+            };
+
+            // 토스트 알림
+            let toastTimer = null;
+            const showToast = (msg) => {
+                const toast = document.getElementById('toast');
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.remove('opacity-0');
+                toast.classList.add('opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('opacity-100');
+                    toast.classList.add('opacity-0');
+                }, 2000);
+            };
+
+            // 하루 완료 개수 계산 (운동 4종 완료 = 1점, 독서 30p 이상 = 1점 -> 최대 2점)
+            const getDayScore = (record) => {
+                if (!record) return 0;
+                const workouts = Array.isArray(record.workouts) ? record.workouts : [];
+                const workoutComplete = workouts.length >= WORKOUT_SUBITEMS.length ? 1 : 0;
+                const readingComplete = (Number(record.readingPages) || 0) >= 30 ? 1 : 0;
+                return workoutComplete + readingComplete;
+            };
+
+            // 이번 주 러닝 누적 횟수 계산
+            const getWeeklyRunningCount = () => {
+                const mondayStr = getMondayStr(new Date());
+                const mondayDate = parseDateStr(mondayStr);
+                let count = 0;
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(mondayDate);
+                    d.setDate(mondayDate.getDate() + i);
+                    const key = toDateStr(d);
+                    if (state.history[key] && state.history[key].runningDone) {
+                        count += 1;
+                    }
+                }
+                return count;
+            };
+
+            // 상단 헤더 및 시간대별 인사말 렌더링
+            const renderHeader = () => {
+                const now = new Date();
+                const days = ['일', '월', '화', '수', '목', '금', '토'];
+                const dateLabel = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]}요일`;
+                document.getElementById('header-date').textContent = dateLabel;
+
+                const hour = now.getHours();
+                let greeting = '좋은 아침이에요, 어린왕자님 ☀️';
+                if (hour >= 12 && hour < 18) {
+                    greeting = '오늘도 힘내세요, 어린왕자님 🌿';
+                } else if (hour >= 18 || hour < 5) {
+                    greeting = '수고 많으셨어요, 어린왕자님 🌙';
+                }
+                document.getElementById('header-greeting').textContent = greeting;
+
+                const start = parseDateStr(state.startDate);
+                const today = parseDateStr(getTodayStr());
+                const diffDays = Math.floor((today - start) / (1000 * 60 * 60 * 24)) + 1;
+                const clampedDay = Math.max(1, Math.min(66, diffDays));
+                document.getElementById('day-counter-badge').textContent = `66일 중 ${clampedDay}일차`;
+
+                const isSunday = now.getDay() === 0;
+                const sundayBanner = document.getElementById('sunday-banner');
+                const reflectionDot = document.getElementById('reflection-dot');
+                if (isSunday) {
+                    sundayBanner.classList.remove('hidden');
+                    reflectionDot.classList.remove('hidden');
+                } else {
+                    sundayBanner.classList.add('hidden');
+                    reflectionDot.classList.add('hidden');
+                }
+            };
+
+            // 이번 주 달성률 가로 막대 렌더링
+            const renderWeeklyDashboard = () => {
+                const mondayStr = getMondayStr(new Date());
+                const mondayDate = parseDateStr(mondayStr);
+                let totalCompleted = 0;
+                const totalTarget = 14;
+
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(mondayDate);
+                    d.setDate(mondayDate.getDate() + i);
+                    const key = toDateStr(d);
+                    totalCompleted += getDayScore(state.history[key]);
+                }
+
+                const percent = Math.round((totalCompleted / totalTarget) * 100);
+                document.getElementById('weekly-ratio-text').textContent = `${totalCompleted} / ${totalTarget} 완료`;
+                document.getElementById('weekly-percent').textContent = `${percent}%`;
+                document.getElementById('weekly-progress-bar').style.width = `${percent}%`;
+            };
+
+            // 운동 & 러닝 섹션 렌더링
+            const renderWorkoutSection = () => {
+                const today = getTodayStr();
+                const record = state.history[today];
+                const checkedList = record.workouts || [];
+
+                const subBadge = document.getElementById('workout-sub-badge');
+                const mainIcon = document.getElementById('workout-main-icon');
+                const workoutCard = document.getElementById('workout-card');
+
+                subBadge.textContent = `${checkedList.length} / ${WORKOUT_SUBITEMS.length}`;
+
+                if (checkedList.length >= WORKOUT_SUBITEMS.length) {
+                    subBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 tabular-nums';
+                    mainIcon.className = 'w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-lg transition-colors';
+                    workoutCard.classList.add('border-emerald-300', 'dark:border-emerald-800');
+                } else {
+                    subBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 tabular-nums';
+                    mainIcon.className = 'w-10 h-10 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-lg transition-colors';
+                    workoutCard.classList.remove('border-emerald-300', 'dark:border-emerald-800');
+                }
+
+                const listContainer = document.getElementById('workout-items-list');
+                listContainer.innerHTML = '';
+
+                WORKOUT_SUBITEMS.forEach(item => {
+                    const isDone = checkedList.includes(item.id);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-full p-3 rounded-xl flex items-center justify-between border text-left transition active:scale-[0.99] ${
+                        isDone
+                            ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60'
+                            : 'bg-stone-50/80 dark:bg-stone-800/50 border-stone-200/60 dark:border-stone-700/60'
+                    }`;
+
+                    btn.innerHTML = `
+                        <div>
+                            <p class="text-sm font-bold ${isDone ? 'line-through text-stone-400 dark:text-stone-500' : 'text-stone-800 dark:text-stone-100'}">${item.label}</p>
+                            <p class="text-[11px] text-stone-400 dark:text-stone-500">${item.desc}</p>
+                        </div>
+                        <div class="w-6 h-6 rounded-lg flex items-center justify-center border transition-all ${
+                            isDone
+                                ? 'bg-emerald-500 border-emerald-500 text-white animate-check'
+                                : 'bg-white dark:bg-stone-800 border-stone-300 dark:border-stone-600'
+                        }">
+                            ${isDone ? '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+                        </div>
+                    `;
+
+                    btn.addEventListener('click', () => toggleWorkoutSubitem(item.id));
+                    listContainer.appendChild(btn);
+                });
+
+                // 러닝 주 3회 가로 막대 렌더링
+                const runCount = getWeeklyRunningCount();
+                const runPercent = Math.min(100, Math.round((runCount / 3) * 100));
+                document.getElementById('running-week-count').textContent = `주 ${runCount} / 3회`;
+                document.getElementById('running-progress-bar').style.width = `${runPercent}%`;
+
+                const runStatusText = document.getElementById('running-status-text');
+                const runToggleBtn = document.getElementById('running-toggle-btn');
+
+                if (runCount >= 3) {
+                    runStatusText.textContent = '이번 주 러닝 3회 목표를 달성했어요! 🎉';
+                } else {
+                    runStatusText.textContent = `목표까지 ${3 - runCount}회 남았어요`;
+                }
+
+                if (record.runningDone) {
+                    runToggleBtn.textContent = '✓ 오늘 러닝 완료';
+                    runToggleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white shadow-xs active:scale-95 transition';
+                } else {
+                    runToggleBtn.textContent = '+ 오늘 1회 체크';
+                    runToggleBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-stone-800 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-700 shadow-xs active:scale-95 transition';
+                }
+            };
+
+            // 독서 섹션 렌더링
+            const renderReadingSection = () => {
+                const today = getTodayStr();
+                const pages = Number(state.history[today].readingPages) || 0;
+                const percent = Math.min(100, Math.round((pages / 30) * 100));
+
+                document.getElementById('reading-pages-text').textContent = pages;
+                document.getElementById('reading-progress-bar').style.width = `${percent}%`;
+
+                const doneBadge = document.getElementById('reading-done-badge');
+                const readingCard = document.getElementById('reading-card');
+                if (pages >= 30) {
+                    doneBadge.classList.remove('hidden');
+                    readingCard.classList.add('border-emerald-300', 'dark:border-emerald-800');
+                } else {
+                    doneBadge.classList.add('hidden');
+                    readingCard.classList.remove('border-emerald-300', 'dark:border-emerald-800');
+                }
+            };
+
+            // 오늘 전체 완료 배지 업데이트
+            const renderTodaySummaryBadge = () => {
+                const score = getDayScore(state.history[getTodayStr()]);
+                const badge = document.getElementById('today-status-badge');
+                badge.textContent = `${score} / 2 완료`;
+                if (score === 2) {
+                    badge.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums';
+                } else {
+                    badge.className = 'text-xs font-semibold text-stone-500 dark:text-stone-400 tabular-nums';
+                }
+            };
+
+            // 66일 달력 그리드 렌더링
+            const render66Grid = () => {
+                const grid = document.getElementById('grid-66');
+                grid.innerHTML = '';
+                const startDate = parseDateStr(state.startDate);
+                const todayStr = getTodayStr();
+
+                for (let i = 0; i < 66; i++) {
+                    const cellDate = new Date(startDate);
+                    cellDate.setDate(startDate.getDate() + i);
+                    const dateStr = toDateStr(cellDate);
+                    const score = getDayScore(state.history[dateStr]);
+                    const isToday = dateStr === todayStr;
+
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+
+                    let colorClass = 'bg-stone-100 dark:bg-stone-800/80 text-stone-500 dark:text-stone-400';
+                    if (score === 1) {
+                        colorClass = 'bg-emerald-200 dark:bg-emerald-900/70 text-emerald-900 dark:text-emerald-200 font-bold';
+                    } else if (score >= 2) {
+                        colorClass = 'bg-emerald-500 text-white font-bold shadow-xs';
+                    }
+
+                    const ringClass = isToday ? 'ring-2 ring-amber-400 dark:ring-amber-500' : '';
+
+                    cell.className = `aspect-square rounded-xl flex items-center justify-center text-xs tabular-nums transition active:scale-90 ${colorClass} ${ringClass}`;
+                    cell.textContent = i + 1;
+
+                    cell.addEventListener('click', () => {
+                        const rec = state.history[dateStr];
+                        const wCount = rec && Array.isArray(rec.workouts) ? rec.workouts.length : 0;
+                        const rPages = rec ? (rec.readingPages || 0) : 0;
+                        const runText = rec && rec.runningDone ? ' · 러닝 1회' : '';
+                        document.getElementById('selected-day-detail').textContent =
+                            `${i + 1}일차 (${cellDate.getMonth() + 1}/${cellDate.getDate()}): 운동 ${wCount}/4 · 독서 ${rPages}p${runText}`;
+                    });
+
+                    grid.appendChild(cell);
+                }
+            };
+
+            // 주간 회고 입력 폼 렌더링
+            const renderReflectionForm = () => {
+                const mondayStr = getMondayStr(new Date());
+                const mondayDate = parseDateStr(mondayStr);
+                const sundayDate = new Date(mondayDate);
+                sundayDate.setDate(mondayDate.getDate() + 6);
+
+                document.getElementById('reflection-week-title').textContent =
+                    `${mondayDate.getMonth() + 1}월 ${mondayDate.getDate()}일 ~ ${sundayDate.getMonth() + 1}월 ${sundayDate.getDate()}일 회고`;
+
+                const saved = state.reflections[mondayStr] || { q1: '', q2: '', q3: '' };
+                document.getElementById('q1-input').value = saved.q1 || '';
+                document.getElementById('q2-input').value = saved.q2 || '';
+                document.getElementById('q3-input').value = saved.q3 || '';
+            };
+
+            const renderAll = () => {
+                renderHeader();
+                renderWeeklyDashboard();
+                renderWorkoutSection();
+                renderReadingSection();
+                renderTodaySummaryBadge();
+                render66Grid();
+                renderReflectionForm();
+            };
+
+            // 운동 하위 항목 토글
+            const toggleWorkoutSubitem = (itemId) => {
+                const today = getTodayStr();
+                const list = state.history[today].workouts;
+                const idx = list.indexOf(itemId);
+                if (idx >= 0) {
+                    list.splice(idx, 1);
+                } else {
+                    list.push(itemId);
+                    if (list.length === WORKOUT_SUBITEMS.length) {
+                        showToast('오늘의 근력 루틴 4가지를 모두 완료했어요! 🎉');
+                    }
+                }
+                saveState();
+                renderWorkoutSection();
+                renderWeeklyDashboard();
+                renderTodaySummaryBadge();
+                render66Grid();
+            };
+
+            // 러닝 오늘 1회 토글
+            document.getElementById('running-toggle-btn').addEventListener('click', () => {
+                const today = getTodayStr();
+                state.history[today].runningDone = !state.history[today].runningDone;
+                saveState();
+                renderWorkoutSection();
+                if (state.history[today].runningDone) {
+                    const count = getWeeklyRunningCount();
+                    showToast(count >= 3 ? '이번 주 러닝 3회 목표 달성! 🏅' : `이번 주 러닝 ${count}회째 기록 완료! 🏃‍♂️`);
+                }
+            });
+
+            // 운동 카드 아코디언 접기/펼치기
+            document.getElementById('workout-toggle-btn').addEventListener('click', () => {
+                state.workoutExpanded = !state.workoutExpanded;
+                const submenu = document.getElementById('workout-submenu');
+                const chevron = document.getElementById('workout-chevron');
+                if (state.workoutExpanded) {
+                    submenu.classList.remove('hidden');
+                    chevron.classList.add('rotate-180');
+                } else {
+                    submenu.classList.add('hidden');
+                    chevron.classList.remove('rotate-180');
+                }
+            });
+
+            // 독서 페이지 조절 버튼 이벤트
+            document.querySelectorAll('.reading-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const today = getTodayStr();
+                    let current = Number(state.history[today].readingPages) || 0;
+                    const prev = current;
+
+                    if (btn.dataset.set !== undefined) {
+                        current = Number(btn.dataset.set);
+                    } else if (btn.dataset.delta !== undefined) {
+                        current = Math.max(0, Math.min(300, current + Number(btn.dataset.delta)));
+                    }
+
+                    state.history[today].readingPages = current;
+                    saveState();
+                    renderReadingSection();
+                    renderWeeklyDashboard();
+                    renderTodaySummaryBadge();
+                    render66Grid();
+
+                    if (prev < 30 && current >= 30) {
+                        showToast('오늘의 독서 30페이지 목표를 달성했어요! 📚');
+                    }
+                });
+            });
+
+            // 탭 전환 로직
+            const switchTab = (tabName) => {
+                state.activeTab = tabName;
+                const tabToday = document.getElementById('tab-today');
+                const tabReflection = document.getElementById('tab-reflection');
+                const viewToday = document.getElementById('view-today');
+                const viewReflection = document.getElementById('view-reflection');
+
+                const activeClass = 'py-2 text-xs font-bold rounded-xl bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm transition-all';
+                const inactiveClass = 'relative py-2 text-xs font-semibold rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 transition-all';
+
+                if (tabName === 'today') {
+                    tabToday.className = activeClass;
+                    tabReflection.className = inactiveClass;
+                    viewToday.classList.remove('hidden');
+                    viewReflection.classList.add('hidden');
+                } else {
+                    tabReflection.className = activeClass;
+                    tabToday.className = inactiveClass;
+                    viewReflection.classList.remove('hidden');
+                    viewToday.classList.add('hidden');
+                    renderReflectionForm();
+                }
+            };
+
+            document.getElementById('tab-today').addEventListener('click', () => switchTab('today'));
+            document.getElementById('tab-reflection').addEventListener('click', () => switchTab('reflection'));
+            document.getElementById('sunday-banner').addEventListener('click', () => switchTab('reflection'));
+
+            // 주간 회고 저장
+            document.getElementById('save-reflection-btn').addEventListener('click', () => {
+                const mondayStr = getMondayStr(new Date());
+                state.reflections[mondayStr] = {
+                    q1: document.getElementById('q1-input').value.trim(),
+                    q2: document.getElementById('q2-input').value.trim(),
+                    q3: document.getElementById('q3-input').value.trim(),
+                    updatedAt: Date.now()
+                };
+                saveState();
+                showToast('주간 회고가 안전하게 저장되었습니다 ✨');
+            });
+
+            // 앱 포커스 복귀 및 페이지 이탈 직전 데이터 동기화
+            window.addEventListener('pagehide', saveState);
+            window.addEventListener('beforeunload', saveState);
+
+            document.addEventListener('visibilitychange', async () => {
+                if (document.visibilityState === 'visible') {
+                    await loadState();
+                    renderAll();
+                } else {
+                    saveState();
+                }
+            });
+
+            // 기록 JSON 백업 내보내기
+            document.getElementById('export-data-btn').addEventListener('click', () => {
+                const payload = {
+                    startDate: state.startDate,
+                    history: state.history,
+                    reflections: state.reflections,
+                    exportedAt: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `어린왕자님_루틴백업_${getTodayStr()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('기록 백업 파일이 다운로드되었습니다 📁');
+            });
+
+            // 기록 JSON 백업 복원하기
+            const importInput = document.getElementById('import-file-input');
+            document.getElementById('import-data-btn').addEventListener('click', () => importInput.click());
+            importInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    try {
+                        const parsed = JSON.parse(reader.result);
+                        applyParsedPayload(parsed);
+                        saveState();
+                        renderAll();
+                        showToast('백업 기록을 성공적으로 복원했습니다 ✨');
+                    } catch (err) {
+                        showToast('올바른 백업 파일이 아닙니다');
+                    }
+                    importInput.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            // 초기 실행 (IndexedDB 로드 완료 후 화면 렌더링)
+            (async () => {
+                await loadState();
+                renderAll();
+            })();
+        });
+    </script>
+</body>
+</html>
